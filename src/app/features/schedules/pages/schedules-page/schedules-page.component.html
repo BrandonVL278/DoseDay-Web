@@ -1,0 +1,125 @@
+<main class="schedules-page">
+  <header class="page-header">
+    <p class="eyebrow">DoseDay</p>
+    <h1>Horarios de consumo</h1>
+    <p>Configura cuándo y cuánto consumes de cada producto.</p>
+  </header>
+
+  @if (isLoadingItems) {
+    <p>Cargando productos...</p>
+  } @else if (items.length === 0) {
+    <section class="panel empty-state">
+      <p>No tienes productos activos para programar.</p>
+      <a routerLink="/items">Ir a mis productos</a>
+    </section>
+  } @else {
+    <section class="panel product-selector">
+      <label for="trackedItem">Producto</label>
+      <select
+        id="trackedItem"
+        [value]="selectedTrackedItemId"
+        (change)="onTrackedItemChange($event)"
+      >
+        @for (item of items; track item.id) {
+          <option [value]="item.id">{{ item.name }}</option>
+        }
+      </select>
+    </section>
+
+    <div class="content-grid">
+      <section class="panel">
+        <h2>Agregar horario</h2>
+
+        <form [formGroup]="form" (ngSubmit)="createSchedule()">
+          <label for="quantity">Cantidad por consumo</label>
+          <div class="quantity-field">
+            <input
+              id="quantity"
+              type="number"
+              min="0.001"
+              step="0.001"
+              formControlName="quantityPerOccurrence"
+            />
+            <span>{{ selectedItem?.unit }}</span>
+          </div>
+
+          <label for="startsOn">Fecha de inicio</label>
+          <input id="startsOn" type="date" formControlName="startsOn" />
+
+          <label for="endsOn">Fecha de fin (opcional)</label>
+          <input id="endsOn" type="date" formControlName="endsOn" />
+
+          <label for="localTime">Hora (opcional)</label>
+          <input id="localTime" type="time" formControlName="localTime" />
+
+          <fieldset>
+            <legend>Días de consumo</legend>
+
+            <div class="days-grid">
+              @for (weekday of weekdays; track weekday.value) {
+                <label class="day-option">
+                  <input
+                    type="checkbox"
+                    [checked]="selectedDays.includes(weekday.value)"
+                    (change)="toggleDay(weekday.value, $event)"
+                  />
+                  {{ weekday.label }}
+                </label>
+              }
+            </div>
+          </fieldset>
+
+          @if (errorMessage) {
+            <p class="error-message">{{ errorMessage }}</p>
+          }
+
+          @if (successMessage) {
+            <p class="success-message">{{ successMessage }}</p>
+          }
+
+          <button type="submit" [disabled]="isSaving">
+            {{ isSaving ? 'Guardando...' : 'Guardar horario' }}
+          </button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Horarios registrados</h2>
+
+        @if (isLoadingSchedules) {
+          <p>Cargando horarios...</p>
+        } @else if (schedules.length === 0) {
+          <p class="empty-state">Este producto aún no tiene horarios.</p>
+        } @else {
+          <div class="schedule-list">
+            @for (schedule of schedules; track schedule.id) {
+              <article class="schedule-card">
+                <div>
+                  <h3>
+                    {{ schedule.quantityPerOccurrence }} {{ selectedItem?.unit }}
+                    por consumo
+                  </h3>
+                  <p>{{ formatDays(schedule.days) }}</p>
+                  <p>
+                    Desde {{ schedule.startsOn }}
+                    @if (schedule.endsOn) {
+                      hasta {{ schedule.endsOn }}
+                    }
+                  </p>
+                  <p>{{ formatTime(schedule.localTime) }}</p>
+                </div>
+
+                <span
+                  class="status"
+                  [class.inactive]="!schedule.isActive"
+                >
+                  {{ schedule.isActive ? 'Activo' : 'Inactivo' }}
+                </span>
+              </article>
+            }
+          </div>
+        }
+      </section>
+    </div>
+  }
+</main>
