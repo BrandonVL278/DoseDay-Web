@@ -1,0 +1,197 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f4f6f8;
+  color: #1f2933;
+  font-family: Arial, sans-serif;
+}
+
+.consumption-page {
+  width: min(1000px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 40px 0;
+}
+
+.page-header {
+  margin-bottom: 24px;
+
+  .eyebrow {
+    margin: 0;
+    color: #256c58;
+    font-weight: 700;
+  }
+
+  h1 {
+    margin: 4px 0;
+    font-size: 2rem;
+  }
+
+  p {
+    color: #64716d;
+  }
+}
+
+.panel {
+  padding: 24px;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 8px 24px rgb(25 40 60 / 7%);
+}
+
+.filters {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+label {
+  display: block;
+  margin-bottom: 7px;
+  font-weight: 600;
+}
+
+select,
+input {
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid #cbd5d1;
+  border-radius: 8px;
+  background: white;
+  font: inherit;
+}
+
+.date-controls {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+
+.occurrence-list {
+  display: grid;
+  gap: 14px;
+}
+
+.occurrence-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid #e4e9e7;
+  border-radius: 10px;
+}
+
+.occurrence-info {
+  h3,
+  p {
+    margin: 0 0 6px;
+  }
+
+  p {
+    color: #64716d;
+  }
+}
+
+.status {
+  align-self: start;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.pending {
+  background: #fff4d6;
+  color: #805b00;
+}
+
+.consumed {
+  background: #e7f5ed;
+  color: #18794e;
+}
+
+.skipped {
+  background: #f1f2f3;
+  color: #667085;
+}
+
+.partial {
+  background: #e8efff;
+  color: #3156a6;
+}
+
+.actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.partial-action {
+  display: flex;
+  gap: 8px;
+
+  input {
+    width: 150px;
+  }
+}
+
+button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #256c58;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.secondary {
+  border: 1px solid #cbd5d1;
+  background: white;
+  color: #34423d;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.error-message {
+  color: #b42318;
+}
+
+.success-message {
+  color: #18794e;
+}
+
+.empty-state {
+  color: #64716d;
+
+  a {
+    color: #256c58;
+    font-weight: 700;
+  }
+}
+
+@media (max-width: 700px) {
+  .filters {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .date-controls {
+    flex-wrap: wrap;
+  }
+
+  .occurrence-card {
+    grid-template-columns: 1fr;
+  }
+
+  .partial-action {
+    input {
+      width: 130px;
+    }
+  }
+}

@@ -1,0 +1,144 @@
+<main class="consumption-page">
+  <header class="page-header">
+    <p class="eyebrow">DoseDay</p>
+    <h1>Consumos</h1>
+    <p>Registra lo que consumiste o marca lo que omitiste.</p>
+  </header>
+
+  @if (isLoadingItems) {
+    <p>Cargando productos...</p>
+  } @else if (items.length === 0) {
+    <section class="panel empty-state">
+      <p>No tienes productos activos.</p>
+      <a routerLink="/items">Ir a mis productos</a>
+    </section>
+  } @else {
+    <section class="panel filters">
+      <div>
+        <label for="trackedItem">Producto</label>
+        <select
+          id="trackedItem"
+          [value]="selectedTrackedItemId"
+          (change)="onItemChange($event)"
+        >
+          @for (item of items; track item.id) {
+            <option [value]="item.id">{{ item.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="date-controls">
+        <button type="button" class="secondary" (click)="changeDate(-1)">
+          ←
+        </button>
+
+        <div>
+          <label for="selectedDate">Fecha</label>
+          <input
+            id="selectedDate"
+            type="date"
+            [value]="selectedDate"
+            (change)="onDateChange($event)"
+          />
+        </div>
+
+        <button type="button" class="secondary" (click)="changeDate(1)">
+          →
+        </button>
+
+        <button type="button" class="secondary" (click)="goToToday()">
+          Hoy
+        </button>
+      </div>
+    </section>
+
+    @if (errorMessage) {
+      <p class="error-message">{{ errorMessage }}</p>
+    }
+
+    @if (successMessage) {
+      <p class="success-message">{{ successMessage }}</p>
+    }
+
+    <section class="panel occurrences-panel">
+      <h2>Consumos del día</h2>
+
+      @if (isLoadingOccurrences) {
+        <p>Cargando consumos...</p>
+      } @else if (occurrences.length === 0) {
+        <p class="empty-state">
+          No hay consumos programados para este producto y fecha.
+        </p>
+      } @else {
+        <div class="occurrence-list">
+          @for (occurrence of occurrences; track occurrence.id) {
+            <article class="occurrence-card">
+              <div class="occurrence-info">
+                <h3>
+                  {{ occurrence.plannedQuantity }}
+                  {{ selectedItem?.unit }}
+                </h3>
+                <p>Hora: {{ formatTime(occurrence.scheduledTime) }}</p>
+                <p>
+                  Registrado:
+                  {{ occurrence.consumedQuantity }}
+                  {{ selectedItem?.unit }}
+                </p>
+              </div>
+
+              <span
+                class="status"
+                [class.pending]="occurrence.status === status.Pending"
+                [class.consumed]="occurrence.status === status.Consumed"
+                [class.skipped]="occurrence.status === status.Skipped"
+                [class.partial]="occurrence.status === status.Partial"
+              >
+                {{ statusLabel(occurrence.status) }}
+              </span>
+
+              <div class="actions">
+                <button
+                  type="button"
+                  (click)="markConsumed(occurrence)"
+                  [disabled]="savingOccurrenceId === occurrence.id"
+                >
+                  Consumido
+                </button>
+
+                <button
+                  type="button"
+                  class="secondary"
+                  (click)="markSkipped(occurrence)"
+                  [disabled]="savingOccurrenceId === occurrence.id"
+                >
+                  Omitir
+                </button>
+
+                <div class="partial-action">
+                  <input
+                    type="number"
+                    min="0.001"
+                    [max]="occurrence.plannedQuantity"
+                    step="0.001"
+                    placeholder="Cantidad parcial"
+                    [value]="partialQuantities[occurrence.id] ?? ''"
+                    (input)="setPartialQuantity(occurrence.id, $event)"
+                  />
+
+                  <button
+                    type="button"
+                    class="secondary"
+                    (click)="markPartial(occurrence)"
+                    [disabled]="savingOccurrenceId === occurrence.id"
+                  >
+                    Parcial
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
+</main>
